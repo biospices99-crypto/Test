@@ -16,6 +16,37 @@ Build **Molecular Lab / مختبر الجزيئات**: a bilingual (Arabic `rtl`
 
 ---
 
+## 0.5 Audience & Engagement Strategy
+**Who visits:** mostly students and staff from **any** college — business, physics, engineering, IT, law — with **no biology background**. Design for them first; biology students are a bonus.
+
+**Principles**
+1. **Relevance before science.** Each lab opens with a link to something the visitor has already lived (a COVID test, a crime show, a disease in the news) — never with a definition.
+2. **Challenge before explanation.** Lab titles and intros are phrased as a question or a dare. Science is revealed *after* the visitor acts, in one short line.
+3. **Show the payoff up front.** The PCR "over a billion copies" moment is teased on the home card, not hidden at the end.
+4. **Zero jargon on first contact.** A term like "primer" or "PAM" appears only after a plain-language phrase introducing it ("a short starter piece — called a *primer*").
+
+**Real-world hooks (one per lab — shown in the lab intro and on the completion panel)**
+| Lab | Hook (EN) | Hook (AR) |
+|---|---|---|
+| DNA Builder | Your body runs on a code with only 4 letters — like a computer runs on 0 and 1. | جسمك يشتغل بكود من 4 حروف بس — مثل ما الكمبيوتر يشتغل بـ 0 و 1. |
+| PCR Simulator | Remember your COVID test? It used this exact technique (RT-PCR) to find the virus. | تذكر فحص كورونا؟ استخدم نفس هذي التقنية (RT-PCR) عشان يكشف الفيروس. |
+| DNA Detective | Like a crime show: whose sample is it? | مثل مسلسلات التحقيق: لمن هذي العينة؟ |
+| CRISPR Lab | Bahrain was one of the first countries to approve a CRISPR-based treatment for sickle cell disease (2023). | البحرين من أوائل الدول اللي وافقت على علاج بتقنية CRISPR لفقر الدم المنجلي (2023). |
+
+> The CRISPR hook must be checked against an official source (NHRA / Vertex announcement) before launch; keep the wording "one of the first" unless the exact ranking is confirmed.
+
+**Optional "What's your field?" lens**
+- On the home screen, below the lab cards, a small optional chip row: `Business · Engineering & Physics · IT · Health & Science · Other` (AR: `إدارة أعمال · هندسة وفيزياء · تقنية معلومات · صحة وعلوم · أخرى`).
+- Choosing one adds **one extra line** to each lab's intro and completion panel connecting it to that field. Skipping it changes nothing. It must never block or delay starting a lab.
+- Example lines (all must stay accurate and non-hyped):
+  - **Engineering & Physics:** PCR is precise temperature control in repeated cycles; DNA can store digital data at extreme density.
+  - **IT:** DNA is a code; CRISPR works like "Find & Replace" on it.
+  - **Business:** these techniques power a global diagnostics and biotech industry.
+  - **Health & Science:** the same tools are used in hospital labs and gene-therapy research.
+- The choice is cleared on session reset.
+
+---
+
 ## 1. Tech Stack & Hard Constraints
 - **Framework:** React 18 + TypeScript (strict) + Vite. No router library — screens are switched by app state.
 - **Styling:** Tailwind CSS with the tokens in §2 defined in `tailwind.config.ts` as semantic names (`bg-surface`, `text-primary`, `accent-gold`, …). Logical properties only (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) — never `ml-*`/`mr-*`/`left-*`/`right-*`.
@@ -123,21 +154,22 @@ public/
 - **Kiosk mode (`?kiosk=true`):**
   - Disable context menu, long-press callouts, pinch/double-tap zoom, and text selection.
   - Hide the footer's external-looking text links (there are none, but nothing should look clickable that isn't).
-  - When idle on the home screen for 60s, show a gentle **attract loop** (helix animation + rotating "Tap to start / المس للبدء"); any tap dismisses it.
+  - When idle on the home screen for 60s, show a gentle **attract loop**: helix animation plus rotating hook questions readable from the aisle (e.g. "Did you do a COVID test? See what happened to your sample." / "سويت فحص كورونا؟ شوف وش صار لعينتك.", "1 copy → 1 billion in an hour?" / "نسخة وحدة ← مليار نسخة في ساعة؟"), ending with "Tap to start / المس للبدء". Any tap dismisses it.
   - Offer a one-time **Enter full screen** button (Fullscreen API needs a user gesture).
 
 ### B. Home Page
 1. **Navbar:** logo + title, `Home / الرئيسية`, `Results / النتائج` (shows `X/4`), restart button, language toggle.
 2. **Hero:** event badge, headline, one-line subheadline, **Start Exploring / ابدأ الاستكشاف** CTA (scrolls to / focuses the lab cards; if a lab is recommended next, highlight it), animated `DoubleHelixSvg`.
-3. **Four lab cards** (number, title, one-line hook, level, duration, `Enter Lab / ادخل المختبر`, completion badge if done):
-   - **01 · DNA Builder** — *Build the Code of Life / ابنِ شفرة الحياة* — Beginner · ~2 min
-   - **02 · PCR Simulator** — *Can You Copy the Code? / هل يمكنك نسخ الشفرة؟* — Main Attraction · ~3–5 min (visually highlighted)
-   - **03 · DNA Detective** — *Who Matches the Sample? / أي عينة تطابق المرجع؟* — Mystery · ~2–3 min
-   - **04 · CRISPR Lab** — *Edit the Genetic Code / عدّل الشفرة الوراثية* — Advanced · ~3–4 min
+3. **Four lab cards** (number, title, challenge question, level, duration, `Enter Lab / ادخل المختبر`, completion badge if done):
+   - **01 · DNA Builder** — *Build the Code of Life / ابنِ شفرة الحياة* — "Can you crack a 4-letter code? / تقدر تفك كود من 4 حروف؟" — Beginner · ~2 min
+   - **02 · PCR Simulator** — *Can You Copy the Code? / هل يمكنك نسخ الشفرة؟* — "Turn 1 copy into over a billion. / حوّل نسخة وحدة لأكثر من مليار." — Main Attraction · ~3–5 min (visually highlighted, shows a small counter teaser `1 → 1,073,741,824`)
+   - **03 · DNA Detective** — *Who Matches the Sample? / أي عينة تطابق المرجع؟* — "Three suspects. One match. / ثلاث عينات. وحدة بس تطابق." — Mystery · ~2–3 min
+   - **04 · CRISPR Lab** — *Edit the Genetic Code / عدّل الشفرة الوراثية* — "Fix a gene like editing text. / صلّح جين مثل ما تعدّل نص." — Advanced · ~3–4 min
+   - Below the cards: the optional **What's your field?** chip row (§0.5).
 4. **Did You Know? strip:** 8 accurate bilingual facts, auto-rotate every 8s (paused under reduced motion), plus a **Next fact** button.
 5. **Footer:** University of Bahrain · Biology Day 2026 · Molecular Biology Station · Educational simulation.
 
-Every lab screen has: a back-to-home button, a step indicator (`Step 2 of 3`), a one-line instruction at the top, and a completion panel (points earned, one-sentence takeaway, **Next lab** and **Home** buttons).
+Every lab screen has: a back-to-home button, a short intro card with the lab's real-world hook (§0.5) and a single **Start** button, a step indicator (`Step 2 of 3`), a one-line instruction at the top, and a completion panel (points earned, one-sentence takeaway, the hook repeated as "Now you know how…", the field-lens line if chosen, **Next lab** and **Home** buttons).
 
 ### C. Lab 1 — DNA Builder
 - **Interaction:** tap a base button (`A T C G`) to fill the **next empty slot automatically**; tapping a filled slot selects it for replacement. Drag-and-drop is optional and must never be the only way.
