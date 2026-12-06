@@ -18,7 +18,7 @@ interface LanguageValue {
   dir: 'rtl' | 'ltr';
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
-  t: (key: TKey) => string;
+  t: (key: TKey, vars?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageValue | null>(null);
@@ -35,9 +35,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang, dir]);
 
   const t = useCallback(
-    (key: TKey) => {
+    (key: TKey, vars?: Record<string, string | number>) => {
       const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], dictionaries[lang]);
-      return typeof value === 'string' ? value : key;
+      if (typeof value !== 'string') return key;
+      return vars ? value.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`)) : value;
     },
     [lang],
   );

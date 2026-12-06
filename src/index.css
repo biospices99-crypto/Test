@@ -57,3 +57,8 @@ html.kiosk, html.kiosk body {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page { margin: 1cm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

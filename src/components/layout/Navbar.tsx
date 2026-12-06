@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { Dna, House, Languages, RotateCcw, Trophy } from 'lucide-react';
+import { Dna, House, Languages, Maximize, RotateCcw, Trophy } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { LAB_IDS, useSession } from '../../state/SessionContext';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
+import { useKiosk } from './KioskGuard';
 
 export function Navbar() {
   const { t, toggleLang } = useLanguage();
   const { screen, goTo, completedLabs, resetSession } = useSession();
+  const { kiosk } = useKiosk();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => Boolean(document.fullscreenElement));
 
   const navItem = (active: boolean) =>
     `inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-full px-3 sm:px-4 transition ${
@@ -16,7 +19,7 @@ export function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-gold/20 bg-surface-base/90 backdrop-blur">
+    <header className="sticky top-0 z-30 print:hidden border-b border-gold/20 bg-surface-base/90 backdrop-blur">
       <nav className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:px-6">
         <button
           type="button"
@@ -27,7 +30,7 @@ export function Navbar() {
             <Dna className="h-6 w-6 text-gold" aria-hidden />
           </span>
           <span className="hidden flex-col leading-tight sm:flex">
-            <span className="text-lg font-bold tracking-wide">{t('meta.title')}</span>
+            <span className="text-lg font-bold ltr:tracking-wide">{t('meta.title')}</span>
             <span className="text-xs text-ink-muted">{t('meta.tagline')}</span>
           </span>
         </button>
@@ -49,6 +52,17 @@ export function Navbar() {
           <RotateCcw className="h-5 w-5" aria-hidden />
           <span className="hidden lg:inline">{t('nav.restart')}</span>
         </button>
+
+        {kiosk && document.fullscreenEnabled && !fullscreen && (
+          <button
+            type="button"
+            onClick={() => document.documentElement.requestFullscreen().then(() => setFullscreen(true), () => undefined)}
+            className={navItem(false)}
+            aria-label={t('nav.fullscreen')}
+          >
+            <Maximize className="h-5 w-5" aria-hidden />
+          </button>
+        )}
 
         <button
           type="button"

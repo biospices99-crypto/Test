@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "npm run check:i18n && tsc -b && vite build",
     "preview": "vite preview",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:smoke": "node scripts/smoke-test.cjs",
+    "icons": "node scripts/generate-icons.cjs"
   },
   "dependencies": {
     "@fontsource/space-grotesk": "^5.3.1",

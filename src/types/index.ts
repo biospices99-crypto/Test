@@ -7,3 +7,5 @@ export type Screen = 'home' | LabId | 'results';
 export type FieldId = 'business' | 'engineering' | 'it' | 'health' | 'other';
 
 export type Base = 'A' | 'T' | 'C' | 'G';
+
+export type Nucleotide = Base | 'U';

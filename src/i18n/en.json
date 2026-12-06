@@ -9,7 +9,8 @@
     "results": "Results",
     "restart": "Restart",
     "language": "عربي",
-    "languageLabel": "Switch to Arabic"
+    "languageLabel": "Switch to Arabic",
+    "fullscreen": "Full screen"
   },
   "restartDialog": {
     "title": "Start over?",
@@ -70,6 +71,204 @@
     "detective": "Like a crime show: whose sample is it?",
     "crispr": "Bahrain was one of the first countries to approve a CRISPR-based treatment for sickle cell disease (2023)."
   },
+  "takeaways": {
+    "builder": "A always pairs with T, and C with G — so one strand is enough to rebuild the other. That's how cells copy their DNA.",
+    "pcr": "A COVID test finds a virus by copying its genetic material, cycle after cycle, until there's enough to detect.",
+    "detective": "Comparing DNA means lining sequences up and counting the differences — only an identical sequence is a match.",
+    "crispr": "A guide RNA finds the gene, Cas9 cuts it, and the cell's own repair changes it — that's how CRISPR therapies work."
+  },
+  "lens": {
+    "builder": {
+      "business": "Reading DNA turned genetics into an industry: sequencing a human genome fell from about 3 billion dollars to under a thousand.",
+      "engineering": "DNA can store digital data — researchers have written files into synthetic DNA and read them back.",
+      "it": "DNA is a 4-letter code, so each letter carries 2 bits of information.",
+      "health": "Cells use these pairing rules to repair damaged DNA, copying from the intact strand."
+    },
+    "pcr": {
+      "business": "PCR testing grew into one of the largest diagnostic markets during the COVID-19 pandemic.",
+      "engineering": "A PCR machine is a precise thermal controller, cycling between three temperatures dozens of times.",
+      "it": "PCR is exponential growth — the same 2ⁿ you meet in binary.",
+      "health": "Hospital labs use PCR to detect viruses and bacteria from tiny samples."
+    },
+    "detective": {
+      "business": "DNA matching is used to check food and supply chains — for example, which fish species is really in a product.",
+      "engineering": "Comparing sequences is a pattern-matching problem, like finding differences between two signals.",
+      "it": "Sequence alignment is a classic algorithm problem — tools like BLAST search huge DNA databases in seconds.",
+      "health": "Doctors compare a patient's DNA to a reference to find variants linked to disease."
+    },
+    "crispr": {
+      "business": "Gene editing is a fast-growing biotech field; the first CRISPR-based therapy was approved in 2023.",
+      "engineering": "CRISPR is precise targeting: a 20-letter guide finds one spot among billions of letters.",
+      "it": "CRISPR works like Find & Replace: the guide RNA is the search term and Cas9 makes the cut.",
+      "health": "CRISPR is used to treat inherited blood disorders such as sickle cell disease."
+    }
+  },
+  "common": {
+    "back": "Back to labs",
+    "start": "Start",
+    "step": "Step {n} of {total}",
+    "nextLab": "Next lab",
+    "home": "Home",
+    "seeResults": "See results",
+    "labComplete": "Lab complete!",
+    "pointsEarned": "+{points} points",
+    "perfectBonus": "Includes the +{bonus} perfect-run bonus.",
+    "replay": "Already completed — no extra points this time.",
+    "nowYouKnow": "Now you know",
+    "forYourField": "For your field",
+    "correct": "Correct!",
+    "notQuite": "Not quite",
+    "match": "Match",
+    "different": "Different"
+  },
+  "bases": {
+    "A": "Adenine",
+    "T": "Thymine",
+    "C": "Cytosine",
+    "G": "Guanine",
+    "U": "Uracil"
+  },
+  "builder": {
+    "level1Title": "Level 1 · Fill the gaps",
+    "level1Instr": "Tap a base to fill the highlighted gap.",
+    "level2Title": "Level 2 · Build the whole strand",
+    "level2Instr": "Build the matching strand, one base at a time.",
+    "rule": "A pairs with T · C pairs with G",
+    "bonds": "A–T: 2 hydrogen bonds · C–G: 3 hydrogen bonds",
+    "template": "Template strand",
+    "yours": "Your strand",
+    "gap": "Gap {n}",
+    "correct": "Correct! {a}–{b} pair locked in.",
+    "wrong": "Not quite — {template} always pairs with {partner}.",
+    "level1Done": "All gaps filled! Ready to build a whole strand?",
+    "toLevel2": "Go to Level 2",
+    "antiparallel": "The two strands run in opposite directions: 5′→3′ on top, 3′→5′ below."
+  },
+  "pcr": {
+    "chamber": "Thermal cycler",
+    "temperature": "Temperature",
+    "copies": "Theoretical copies",
+    "cycle": "Cycle {n} of 5",
+    "cycleShort": "Cycle {n}",
+    "stage": "Stage",
+    "ready": "Ready",
+    "stages": {
+      "denature": {
+        "name": "Denaturation",
+        "desc": "Heat splits the double strand into two single strands."
+      },
+      "anneal": {
+        "name": "Annealing",
+        "desc": "Cooling lets short starter pieces — called primers — stick to each strand."
+      },
+      "extend": {
+        "name": "Extension",
+        "desc": "DNA polymerase builds a new matching strand, starting from each primer."
+      }
+    },
+    "quizIntro": "Cycle 1: pick the right temperature for each step.",
+    "quizPrompt": "What should happen next?",
+    "options": {
+      "denature": "Heat to 95°C",
+      "anneal": "Cool to 58°C",
+      "extend": "Warm to 72°C"
+    },
+    "hints": {
+      "denature": "First the two strands must come apart — that needs the highest heat.",
+      "anneal": "The strands are apart. Now cool down so the primers can stick.",
+      "extend": "The primers are attached. Warm up to the temperature the polymerase works best at."
+    },
+    "cycleDone": "Cycle {n} done — copies: {copies}",
+    "runCycle": "Run cycle {n}",
+    "running": "Running…",
+    "table": "Copies per cycle",
+    "tableCycle": "Cycle",
+    "tableCopies": "Copies",
+    "formulaLegend": "N₀ = starting copies · n = cycles",
+    "note": "Simplified model: assumes 100% efficiency every cycle. Real PCR is slightly less efficient, and the exact target-length product only dominates after the first few cycles.",
+    "fastForward": "Fast-forward to 30 cycles",
+    "fastForwardDone": "Over a billion copies in about an hour.",
+    "primer": "Primer",
+    "newStrand": "New strand"
+  },
+  "detective": {
+    "scenario": "A sample was found in a (fictional) research lab. Which candidate matches the reference?",
+    "round": "Round {n} of 2",
+    "reference": "Reference",
+    "sample": "Sample {id}",
+    "tapToCompare": "Tap a sample to line it up under the reference.",
+    "identity": "{pct}% identical",
+    "differences": "Differences: {n}",
+    "confirm": "This is the match",
+    "wrong": "Not this one — it differs at {n} positions. Look for 100%.",
+    "wrongNear": "So close! Only 1 base differs — but a match must be identical.",
+    "correct": "Match found! Every base lines up.",
+    "nextRound": "Next round",
+    "disclaimer": "Fictional sequences for education only — not forensic or medical testing."
+  },
+  "crispr": {
+    "step1Title": "Find the target",
+    "step1Instr": "Pick the guide RNA (gRNA) that matches the gold target.",
+    "target": "Target",
+    "pam": "PAM",
+    "pamNote": "Cas9 only cuts next to a PAM signal (NGG).",
+    "rnaNote": "RNA uses U instead of T.",
+    "option": "Guide {n}",
+    "wrongStrand": "That guide matches the opposite strand — it must read like the gold target.",
+    "wrongMismatch": "Close, but {n} letters don't match. A guide must match exactly.",
+    "correctGuide": "Perfect match! This guide will lead Cas9 to the target.",
+    "step2Title": "Cut",
+    "step2Instr": "Send Cas9 to cut both strands.",
+    "activate": "Activate Cas9",
+    "cutting": "Cas9 is binding…",
+    "cutDone": "Cut! Cas9 cut both strands, 3 letters before the PAM.",
+    "step3Title": "Repair",
+    "step3Instr": "How should the cell repair the cut?",
+    "nhej": "Gene knockout (NHEJ)",
+    "nhejDesc": "The cell joins the ends back together, often losing a few letters.",
+    "hdr": "Precise edit (HDR)",
+    "hdrDesc": "The cell copies a repair template that we provide.",
+    "before": "Before",
+    "after": "After",
+    "nhejResult": "2 letters were lost. The gene's message is now scrambled, so the gene stops working.",
+    "hdrResult": "The new letters from the template are now part of the DNA — a precise change.",
+    "tryOther": "Try the other repair",
+    "finish": "Finish lab",
+    "disclaimer": "Simplified concept model — not a laboratory or clinical protocol."
+  },
+  "results": {
+    "title": "Your results",
+    "labs": "Labs completed",
+    "points": "Points",
+    "none": "No labs completed yet — pick one to start!",
+    "chooseLab": "Choose a lab",
+    "completedList": "What you discovered"
+  },
+  "certificate": {
+    "title": "Certificate of Discovery",
+    "awardedTo": "Awarded to",
+    "nameLabel": "Your name (optional)",
+    "defaultName": "Future Scientist",
+    "body": "For exploring molecular biology at the Molecular Lab, UOB Biology Day 2026.",
+    "date": "Date",
+    "labs": "Labs",
+    "points": "Points",
+    "photoHint": "Take a photo of your certificate!",
+    "print": "Print",
+    "finish": "Finish & reset for next visitor"
+  },
+  "kiosk": {
+    "idleTitle": "Still there?",
+    "idleBody": "Restarting for the next visitor in {s} seconds.",
+    "keep": "Keep Exploring",
+    "attract": {
+      "a1": "Did you do a COVID test? See what happened to your sample.",
+      "a2": "1 copy → over a billion in about an hour?",
+      "a3": "Can you crack a 4-letter code?",
+      "a4": "Edit a gene like editing text."
+    },
+    "tap": "Tap to start"
+  },
   "fieldLens": {
     "title": "What's your field?",
     "hint": "Optional — we'll connect each lab to it.",
@@ -99,15 +298,5 @@
   "footer": {
     "line": "University of Bahrain · Biology Day 2026 · Molecular Biology Station",
     "note": "Educational simulation"
-  },
-  "placeholder": {
-    "title": "Lab under construction",
-    "body": "This lab arrives in the next build phase.",
-    "back": "Back to Home"
-  },
-  "results": {
-    "title": "Your results",
-    "labs": "Labs completed",
-    "points": "Points"
   }
 }

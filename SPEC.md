@@ -182,7 +182,7 @@ Every lab screen has: a back-to-home button, a short intro card with the lab's r
   1. **Denaturation — 95°C:** strands separate.
   2. **Annealing — 58°C:** two primers dock onto their complementary sites.
   3. **Extension — 72°C:** DNA polymerase extends from each primer, producing two double strands.
-- **Cycles:** cycle 1 is fully guided with explanations; cycles 2–5 can be run with a single **Run cycle** button (stages animate automatically, ~3s total). The counter and a growing grid of strand icons go `1 → 2 → 4 → 8 → 16 → 32`.
+- **Cycles:** cycle 1 is a guided challenge — the visitor picks the right temperature for each stage from three options (95°C / 58°C / 72°C); a wrong pick shows a hint and counts as a mistake; cycles 2–5 can be run with a single **Run cycle** button (stages animate automatically, ~3s total). The counter and a growing grid of strand icons go `1 → 2 → 4 → 8 → 16 → 32`.
 - **Table & formula:** live table `Cycle 0–5 → 1, 2, 4, 8, 16, 32` and `N = N₀ × 2ⁿ` with the current values substituted.
 - **Wow finale:** after cycle 5, a **Fast-forward to 30 cycles** button animates the counter to **1,073,741,824** with the takeaway "Over a billion copies in about an hour."
 - **Science note (always visible, short):** "Simplified model: assumes 100% efficiency every cycle. Real PCR is slightly less efficient, and the exact target-length product only dominates after the first few cycles."
