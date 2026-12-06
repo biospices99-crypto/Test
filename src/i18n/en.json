@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "tagline": "UOB · BIOLOGY DAY · 2026",
+    "title": "MOLECULAR LAB",
+    "subtitle": "Explore the Code of Life."
+  },
+  "nav": {
+    "home": "Home",
+    "results": "Results",
+    "restart": "Restart",
+    "language": "عربي",
+    "languageLabel": "Switch to Arabic"
+  },
+  "restartDialog": {
+    "title": "Start over?",
+    "body": "Your progress in this session will be cleared.",
+    "confirm": "Yes, start over",
+    "cancel": "Keep going"
+  },
+  "hero": {
+    "badge": "University of Bahrain · Biology Day 2026",
+    "headline": "Explore the Code of Life.",
+    "sub": "Four hands-on mini labs. No biology background needed.",
+    "cta": "Start Exploring"
+  },
+  "labsSection": {
+    "title": "Choose a lab",
+    "enter": "Enter Lab",
+    "again": "Play again",
+    "done": "Completed",
+    "minutes": "min"
+  },
+  "labs": {
+    "builder": {
+      "number": "01",
+      "title": "DNA Builder",
+      "subtitle": "Build the Code of Life",
+      "challenge": "Can you crack a 4-letter code?",
+      "level": "Beginner",
+      "duration": "~2"
+    },
+    "pcr": {
+      "number": "02",
+      "title": "PCR Simulator",
+      "subtitle": "Can You Copy the Code?",
+      "challenge": "Turn 1 copy into over a billion.",
+      "level": "Main Attraction",
+      "duration": "~3–5"
+    },
+    "detective": {
+      "number": "03",
+      "title": "DNA Detective",
+      "subtitle": "Who Matches the Sample?",
+      "challenge": "Three samples. Only one match.",
+      "level": "Mystery",
+      "duration": "~2–3"
+    },
+    "crispr": {
+      "number": "04",
+      "title": "CRISPR Lab",
+      "subtitle": "Edit the Genetic Code",
+      "challenge": "Fix a gene like editing text.",
+      "level": "Advanced",
+      "duration": "~3–4"
+    }
+  },
+  "hooks": {
+    "builder": "Your body runs on a code with only 4 letters — like a computer runs on 0 and 1.",
+    "pcr": "Remember your COVID test? It used this technique (RT-PCR) to find the virus.",
+    "detective": "Like a crime show: whose sample is it?",
+    "crispr": "Bahrain was one of the first countries to approve a CRISPR-based treatment for sickle cell disease (2023)."
+  },
+  "fieldLens": {
+    "title": "What's your field?",
+    "hint": "Optional — we'll connect each lab to it.",
+    "clear": "Clear",
+    "fields": {
+      "business": "Business",
+      "engineering": "Engineering & Physics",
+      "it": "IT",
+      "health": "Health & Science",
+      "other": "Other"
+    }
+  },
+  "facts": {
+    "title": "Did you know?",
+    "next": "Next fact",
+    "items": {
+      "f1": "Stretched out, the DNA in just one of your cells would be about 2 meters long.",
+      "f2": "Any two people share about 99.9% of their DNA.",
+      "f3": "The human genome has about 3 billion base pairs.",
+      "f4": "Only about 1–2% of your DNA carries instructions for making proteins.",
+      "f5": "The double-helix structure of DNA was described in 1953, building on Rosalind Franklin's X-ray images.",
+      "f6": "PCR was invented in 1983 and earned Kary Mullis the 1993 Nobel Prize in Chemistry.",
+      "f7": "The enzyme that powers PCR comes from a bacterium living in hot springs — that's why it survives 95°C.",
+      "f8": "Emmanuelle Charpentier and Jennifer Doudna won the 2020 Nobel Prize in Chemistry for CRISPR gene editing."
+    }
+  },
+  "footer": {
+    "line": "University of Bahrain · Biology Day 2026 · Molecular Biology Station",
+    "note": "Educational simulation"
+  },
+  "placeholder": {
+    "title": "Lab under construction",
+    "body": "This lab arrives in the next build phase.",
+    "back": "Back to Home"
+  },
+  "results": {
+    "title": "Your results",
+    "labs": "Labs completed",
+    "points": "Points"
+  }
+}

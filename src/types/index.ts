@@ -1,0 +1,9 @@
+export type Lang = 'ar' | 'en';
+
+export type LabId = 'builder' | 'pcr' | 'detective' | 'crispr';
+
+export type Screen = 'home' | LabId | 'results';
+
+export type FieldId = 'business' | 'engineering' | 'it' | 'health' | 'other';
+
+export type Base = 'A' | 'T' | 'C' | 'G';
