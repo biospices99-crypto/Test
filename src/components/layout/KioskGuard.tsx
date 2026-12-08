@@ -50,14 +50,17 @@ export function KioskGuard({ children }: { children: ReactNode }) {
       if (busy.current.size > 0) lastActivity.current = Date.now();
       const idle = Date.now() - lastActivity.current >= IDLE_MS;
       if (!idle) return;
-      if (screen === 'home') {
-        if (kiosk) setAttract(true);
+      if (screen === 'home' || screen === 'welcome' || screen === 'admin') {
+        if (kiosk) {
+          setAttract(true);
+          if (screen === 'home') resetSession();
+        }
       } else {
         setCountdown((c) => c ?? COUNTDOWN_S);
       }
     }, 1000);
     return () => window.clearInterval(id);
-  }, [screen, kiosk]);
+  }, [screen, kiosk, resetSession]);
 
   useEffect(() => {
     if (countdown === null) return;

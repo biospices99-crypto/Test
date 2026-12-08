@@ -68,7 +68,7 @@ function LabIntro({ lab, onStart }: { lab: LabId; onStart: () => void }) {
         <Lightbulb className="mt-1 h-6 w-6 shrink-0 text-gold" aria-hidden />
         <div>
           <p className="text-lg">{t(`hooks.${lab}` as TKey)}</p>
-          {field && field !== 'other' && <p className="mt-2 text-ink-muted">{t(`lens.${lab}.${field}` as TKey)}</p>}
+          {field && field !== 'other' && <p className="mt-2 text-ink-muted" data-testid="lens-line">{t(`lens.${lab}.${field}` as TKey)}</p>}
         </div>
       </div>
       <Button className="mt-8 px-10 text-lg" onClick={onStart} data-testid="lab-start" icon={<ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden />}>

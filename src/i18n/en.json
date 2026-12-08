@@ -269,18 +269,6 @@
     },
     "tap": "Tap to start"
   },
-  "fieldLens": {
-    "title": "What's your field?",
-    "hint": "Optional — we'll connect each lab to it.",
-    "clear": "Clear",
-    "fields": {
-      "business": "Business",
-      "engineering": "Engineering & Physics",
-      "it": "IT",
-      "health": "Health & Science",
-      "other": "Other"
-    }
-  },
   "facts": {
     "title": "Did you know?",
     "next": "Next fact",
@@ -298,5 +286,43 @@
   "footer": {
     "line": "University of Bahrain · Biology Day 2026 · Molecular Biology Station",
     "note": "Educational simulation"
+  },
+  "welcome": {
+    "badge": "University of Bahrain · Biology Day 2026",
+    "title": "Welcome to the Molecular Lab",
+    "sub": "Tell us who you are, then explore four mini labs. No biology background needed.",
+    "nameLabel": "Your name",
+    "namePh": "e.g. Sara",
+    "fieldLabel": "What do you study or work in?",
+    "fieldPh": "Write anything: Business, Physics, IT, Nursing…",
+    "privacy": "Just for curiosity. Stays on this device only, never sent anywhere.",
+    "start": "Start Exploring",
+    "skip": "Skip for now"
+  },
+  "home": {
+    "greeting": "Hello, {name}!",
+    "greetingAnon": "Hello, explorer!",
+    "bannerTitle": "Earn your Molecular Lab certificate",
+    "bannerBody": "Finish all four labs, collect up to {max} points and get a certificate to photograph.",
+    "bannerCta": "See my results"
+  },
+  "admin": {
+    "title": "Visitor log",
+    "empty": "No visitors recorded on this device yet.",
+    "count": "Visitors: {n}",
+    "name": "Name",
+    "field": "Field",
+    "labs": "Labs",
+    "points": "Points",
+    "time": "Time",
+    "download": "Download CSV",
+    "copy": "Copy CSV",
+    "copied": "Copied",
+    "clear": "Clear all",
+    "clearConfirm": "Delete all visitor records from this device?",
+    "yes": "Yes, delete",
+    "no": "Cancel",
+    "back": "Back",
+    "anonymous": "(skipped)"
   }
 }

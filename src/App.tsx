@@ -3,6 +3,9 @@ import { SessionProvider, useSession } from './state/SessionContext';
 import { KioskGuard } from './components/layout/KioskGuard';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { HelixBackground } from './components/visuals/HelixBackground';
+import { WelcomePage } from './pages/WelcomePage';
+import { AdminPage } from './pages/AdminPage';
 import { HomePage } from './pages/HomePage';
 import { ResultsPage } from './pages/ResultsPage';
 import { DnaBuilderLab } from './components/labs/DnaBuilderLab';
@@ -13,6 +16,10 @@ import { CrisprLab } from './components/labs/CrisprLab';
 function Screens() {
   const { screen } = useSession();
   switch (screen) {
+    case 'welcome':
+      return <WelcomePage />;
+    case 'admin':
+      return <AdminPage />;
     case 'home':
       return <HomePage />;
     case 'results':
@@ -33,7 +40,8 @@ export default function App() {
     <LanguageProvider>
       <SessionProvider>
         <KioskGuard>
-          <div className="flex min-h-dvh flex-col">
+          <HelixBackground />
+          <div className="relative flex min-h-dvh flex-col">
             <Navbar />
             <main className="flex-1">
               <Screens />

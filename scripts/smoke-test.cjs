@@ -129,9 +129,23 @@ async function fullRun(browser, [w, h], lang, mistakes) {
   await page.goto(BASE);
   if (lang === 'en') await page.locator('header nav > button').last().click();
   check((await page.evaluate(() => document.documentElement.dir)) === (lang === 'ar' ? 'rtl' : 'ltr'), `${label}: wrong dir`);
+  check(await page.getByTestId('welcome-form').isVisible(), `${label}: welcome screen not first`);
+  await audit(page, `${label}-welcome`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-welcome.png` });
+  const skip = w === 1920;
+  if (skip) await page.getByTestId('welcome-skip').click();
+  else {
+    await page.getByTestId('visitor-name').fill(lang === 'ar' ? 'سارة' : 'Sara');
+    await page.getByTestId('visitor-field').fill(lang === 'ar' ? 'إدارة أعمال' : 'Physics');
+    await page.getByTestId('welcome-start').click();
+  }
+  check(await page.getByTestId('home-title').isVisible(), `${label}: home not shown after welcome`);
+  if (!skip) check((await page.locator('main').innerText()).includes(lang === 'ar' ? 'سارة' : 'Sara'), `${label}: greeting missing name`);
   await audit(page, `${label}-home`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-home.png` });
 
   await enterLab(page, 0);
+  if (!skip) check((await page.getByTestId('lens-line').count()) === 1, `${label}: field lens line missing in lab intro`);
   await builder(page, label, { mistake: mistakes, switchLang: mistakes });
   await pcr(page, label, { mistake: mistakes });
   await detective(page, label, { mistake: mistakes });
@@ -145,7 +159,13 @@ async function fullRun(browser, [w, h], lang, mistakes) {
   await audit(page, `${label}-results`);
   await page.getByTestId('finish-reset').click();
   check((await page.evaluate(() => document.documentElement.lang)) === 'ar', `${label}: reset did not restore Arabic`);
-  check((await page.locator('header').innerText()).includes('0/4'), `${label}: reset did not clear progress`);
+  check(await page.getByTestId('welcome-form').isVisible(), `${label}: reset did not return to welcome`);
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('molecular-lab-visitors-v1') ?? '[]'));
+  if (skip) check(log.length === 0, `${label}: skipped visitor was logged`);
+  else {
+    const rec = log[log.length - 1];
+    check(rec && rec.labs.length === 4 && rec.points === Number(expectedPoints.split(' ')[0]), `${label}: visitor log wrong ${JSON.stringify(rec)}`);
+  }
   check(errors.length === 0, `${label}: console errors ${errors.join(' | ')}`);
   await page.close();
 }
@@ -154,6 +174,7 @@ async function idleReset(browser) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   await page.clock.install();
   await page.goto(BASE);
+  await page.getByTestId('welcome-skip').click();
   await enterLab(page, 0);
   await page.clock.runFor(61_000);
   check(await page.getByTestId('keep-exploring').isVisible(), 'idle: countdown dialog not shown after 60s');
@@ -162,7 +183,7 @@ async function idleReset(browser) {
   check(!(await page.getByTestId('keep-exploring').isVisible()), 'idle: dialog reappeared too early after Keep Exploring');
   await page.clock.runFor(32_000);
   await page.clock.runFor(11_000);
-  check(await page.getByTestId('lab-start').count() === 0 && (await page.locator('article').count()) === 4, 'idle: session not reset to home');
+  check(await page.getByTestId('welcome-form').isVisible(), 'idle: session not reset to welcome');
   await page.close();
 }
 
@@ -179,6 +200,25 @@ async function kioskAttract(browser) {
   await page.close();
 }
 
+async function admin(browser) {
+  const context = await browser.newContext({ acceptDownloads: true });
+  const page = await context.newPage();
+  await page.goto(BASE);
+  await page.getByTestId('visitor-name').fill('=HYPERLINK("x")');
+  await page.getByTestId('visitor-field').fill('Nursing, "student"');
+  await page.getByTestId('welcome-start').click();
+  await page.evaluate(() => (location.hash = '#admin'));
+  await page.reload();
+  check(await page.getByTestId('admin').isVisible(), 'admin: page not shown for #admin');
+  check((await page.getByTestId('admin-count').innerText()).includes('1'), 'admin: visitor count');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin.png` });
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /CSV|تنزيل/ }).first().click()]);
+  const csv = fs.readFileSync(await dl.path(), 'utf8');
+  check(csv.includes("\"'=HYPERLINK(\"\"x\"\")\""), 'admin: CSV formula not neutralised: ' + csv);
+  check(csv.includes('"Nursing, ""student"""'), 'admin: CSV quoting');
+  await context.close();
+}
+
 async function offline(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -188,7 +228,7 @@ async function offline(browser) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
   await page.reload();
-  check((await page.locator('article').count()) === 4, 'offline: app did not load from cache');
+  check(await page.getByTestId('welcome-form').isVisible(), 'offline: app did not load from cache');
   const fontsOk = await page.evaluate(async () => {
     await document.fonts.ready;
     return document.fonts.check('16px Tajawal');
@@ -211,6 +251,8 @@ async function offline(browser) {
   console.log('✓ idle reset');
   await kioskAttract(browser);
   console.log('✓ kiosk attract');
+  await admin(browser);
+  console.log('✓ admin + CSV');
   await offline(browser);
   console.log('✓ offline');
   await browser.close();
