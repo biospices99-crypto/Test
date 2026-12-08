@@ -3,6 +3,7 @@ import { Award, Camera, CheckCircle2, Dna, Printer, RotateCcw } from 'lucide-rea
 import { useLanguage, type TKey } from '../i18n/LanguageContext';
 import { LAB_IDS, MAX_POINTS, useSession } from '../state/SessionContext';
 import { LAB_ORDER } from '../data/labData';
+import { formatTime } from '../data/format';
 import { Button } from '../components/ui/Button';
 import { Panel } from '../components/ui/Panel';
 
@@ -10,7 +11,7 @@ const NAME_MAX = 40;
 
 export function ResultsPage() {
   const { t, lang } = useLanguage();
-  const { completedLabs, points, goTo, resetSession } = useSession();
+  const { completedLabs, points, totalSeconds, goTo, resetSession } = useSession();
   const [name, setName] = useState('');
   const done = LAB_ORDER.filter((l) => completedLabs.has(l));
   const date = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-BH-u-nu-latn' : 'en-GB', { dateStyle: 'long' }).format(new Date());
@@ -20,7 +21,7 @@ export function ResultsPage() {
     <section className="mx-auto max-w-4xl px-4 pt-8 sm:px-6">
       <h1 className="text-3xl font-bold print:hidden">{t('results.title')}</h1>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 print:hidden">
+      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 print:hidden">
         <Panel>
           <dt className="text-sm text-ink-muted">{t('results.labs')}</dt>
           <dd className="sci mt-1 text-3xl font-bold text-gold sm:text-4xl" data-testid="results-labs">
@@ -31,6 +32,12 @@ export function ResultsPage() {
           <dt className="text-sm text-ink-muted">{t('results.points')}</dt>
           <dd className="sci mt-1 text-3xl font-bold text-gold sm:text-4xl" data-testid="results-points">
             {points} / {MAX_POINTS}
+          </dd>
+        </Panel>
+        <Panel className="col-span-2 sm:col-span-1">
+          <dt className="text-sm text-ink-muted">{t('results.time')}</dt>
+          <dd className="sci mt-1 text-3xl font-bold text-gold sm:text-4xl" data-testid="results-time">
+            {formatTime(totalSeconds)}
           </dd>
         </Panel>
       </dl>
@@ -97,7 +104,7 @@ export function ResultsPage() {
           </ul>
         )}
 
-        <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2 border-t border-gold/25 pt-4 text-sm">
+        <dl className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4 border-t border-gold/25 pt-4 text-sm">
           <div>
             <dt className="text-ink-muted">{t('certificate.labs')}</dt>
             <dd className="sci font-bold">
@@ -109,6 +116,10 @@ export function ResultsPage() {
             <dd className="sci font-bold">
               {points}/{MAX_POINTS}
             </dd>
+          </div>
+          <div>
+            <dt className="text-ink-muted">{t('certificate.time')}</dt>
+            <dd className="sci font-bold">{formatTime(totalSeconds)}</dd>
           </div>
           <div>
             <dt className="text-ink-muted">{t('certificate.date')}</dt>

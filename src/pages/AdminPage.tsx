@@ -5,6 +5,7 @@ import { useSession } from '../state/SessionContext';
 import { clearLog, readLog, toCsv, type VisitorRecord } from '../data/visitorLog';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
+import { formatTime } from '../data/format';
 import { Panel } from '../components/ui/Panel';
 
 export function AdminPage() {
@@ -13,6 +14,11 @@ export function AdminPage() {
   const [records, setRecords] = useState<VisitorRecord[]>(readLog);
   const [confirm, setConfirm] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const best = records
+    .filter((r) => r.labs.length === 4 && r.seconds > 0)
+    .sort((a, b) => a.seconds - b.seconds || b.points - a.points)
+    .slice(0, 10);
 
   const csv = () => '﻿' + toCsv(records);
 
@@ -53,6 +59,22 @@ export function AdminPage() {
         </Button>
       </div>
 
+      {best.length > 0 && (
+        <Panel className="mt-5" data-testid="leaderboard">
+          <h2 className="text-xl font-bold">{t('admin.best')}</h2>
+          <ol className="mt-3 space-y-1">
+            {best.map((r, i) => (
+              <li key={r.id} className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2">
+                <span className="sci w-6 font-bold text-gold">{i + 1}</span>
+                <span className="flex-1 truncate">{r.name || t('admin.anonymous')}</span>
+                <span className="sci text-sm text-ink-muted">{r.points}</span>
+                <span className="sci font-bold">{formatTime(r.seconds)}</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      )}
+
       <Panel className="mt-5 overflow-x-auto !p-0">
         {records.length === 0 ? (
           <p className="p-6 text-center text-ink-muted">{t('admin.empty')}</p>
@@ -60,7 +82,7 @@ export function AdminPage() {
           <table className="w-full min-w-[34rem] text-start">
             <thead className="text-sm text-ink-muted">
               <tr>
-                {(['name', 'field', 'labs', 'points', 'time'] as const).map((k) => (
+                {(['name', 'field', 'labs', 'points', 'duration', 'time'] as const).map((k) => (
                   <th key={k} className="p-3 text-start font-medium">
                     {t(`admin.${k}`)}
                   </th>
@@ -74,6 +96,7 @@ export function AdminPage() {
                   <td className="p-3">{r.field}</td>
                   <td className="sci p-3">{r.labs.length}/4</td>
                   <td className="sci p-3">{r.points}</td>
+                  <td className="sci p-3">{r.seconds ? formatTime(r.seconds) : '–'}</td>
                   <td className="sci p-3 text-sm text-ink-muted">{new Date(r.at).toLocaleString('en-GB')}</td>
                 </tr>
               ))}

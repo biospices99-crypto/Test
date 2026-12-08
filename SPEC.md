@@ -172,6 +172,12 @@ public/
 - Because the log is per browser, only the event kiosk device's log is complete; visitors on their own phones keep their own.
 - The home hero greets the visitor by first name (`Hello, Sara!`) or generically if skipped.
 
+### A1. Challenge Timer
+- Each lab has its own clock: starts when the visitor presses **Start**, stops when the lab is completed (first completion only; replays show the recorded time). Shown as a small `mm:ss` pill (English digits) in the lab header.
+- **Total time** = sum of the four lab times, shown on Results and on the certificate, stored in the visitor log (`seconds`) and the CSV.
+- `#admin` shows **Fastest finishers**: top 10 visitors who completed all four labs, ranked by time (ties by points). Per-device only (no backend).
+- No speed bonus in scoring (it would penalise slow readers); the timer is for fun and the leaderboard.
+
 ### B. Home Page
 1. **Navbar:** logo + title, `Home / الرئيسية`, `Results / النتائج` (shows `X/4`), restart button, language toggle.
 2. **Hero:** greeting pill, gradient headline, one-line subheadline, **Start Exploring / ابدأ الاستكشاف** CTA (scrolls to the lab cards). The decorative helix now lives in the global animated background (§2.1).

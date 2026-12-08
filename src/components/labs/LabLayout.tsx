@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
-import { ArrowRight, ChevronLeft, Lightbulb } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, ChevronLeft, Lightbulb, Timer } from 'lucide-react';
 import { useLanguage, type TKey } from '../../i18n/LanguageContext';
 import { useSession } from '../../state/SessionContext';
 import { Button } from '../ui/Button';
+import { formatTime } from '../../data/format';
 import type { LabId } from '../../types';
 
 interface LabLayoutProps {
@@ -15,7 +16,7 @@ interface LabLayoutProps {
 
 export function LabLayout({ lab, step, title, instruction, children }: LabLayoutProps) {
   const { t } = useLanguage();
-  const { goTo } = useSession();
+  const { goTo, startLab } = useSession();
   const [started, setStarted] = useState(false);
 
   return (
@@ -24,14 +25,21 @@ export function LabLayout({ lab, step, title, instruction, children }: LabLayout
         <Button variant="ghost" className="-ms-3" onClick={() => goTo('home')} icon={<ChevronLeft className="h-5 w-5 rtl:-scale-x-100" aria-hidden />}>
           {t('common.back')}
         </Button>
-        <div className="ms-auto flex items-center gap-2 text-sm">
+        <div className="ms-auto flex items-center gap-3 text-sm">
+          {started && <LabTimer lab={lab} />}
           <span className="sci font-bold text-gold">{t(`labs.${lab}.number` as TKey)}</span>
           <span className="font-bold">{t(`labs.${lab}.title` as TKey)}</span>
         </div>
       </div>
 
       {!started ? (
-        <LabIntro lab={lab} onStart={() => setStarted(true)} />
+        <LabIntro
+          lab={lab}
+          onStart={() => {
+            startLab(lab);
+            setStarted(true);
+          }}
+        />
       ) : (
         <div className="mt-4 animate-fade-up">
           {(step || title) && (
@@ -75,5 +83,26 @@ function LabIntro({ lab, onStart }: { lab: LabId; onStart: () => void }) {
         {t('common.start')}
       </Button>
     </div>
+  );
+}
+
+function LabTimer({ lab }: { lab: LabId }) {
+  const { t } = useLanguage();
+  const { labTimes } = useSession();
+  const [begin] = useState(Date.now);
+  const [now, setNow] = useState(Date.now);
+  const final = labTimes[lab];
+
+  useEffect(() => {
+    if (final !== undefined) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [final]);
+
+  return (
+    <span className="sci inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-surface-base/60 px-3 py-1 font-bold text-gold" data-testid="lab-timer" title={t('common.time')}>
+      <Timer className="h-4 w-4" aria-hidden />
+      {formatTime(final ?? (now - begin) / 1000)}
+    </span>
   );
 }

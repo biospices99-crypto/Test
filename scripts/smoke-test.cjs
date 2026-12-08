@@ -155,6 +155,7 @@ async function fullRun(browser, [w, h], lang, mistakes) {
   const expectedPoints = mistakes ? '400 / 500' : '500 / 500';
   check((await page.getByTestId('results-labs').innerText()) === '4 / 4', `${label}: results labs`);
   check((await page.getByTestId('results-points').innerText()) === expectedPoints, `${label}: points ${await page.getByTestId('results-points').innerText()} != ${expectedPoints}`);
+  check(/^\d\d:\d\d$/.test(await page.getByTestId('results-time').innerText()), `${label}: results time format`);
   await page.getByTestId('cert-name').fill('Test Visitor');
   check((await page.getByTestId('cert-shown-name').innerText()) === 'Test Visitor', `${label}: certificate name`);
   await audit(page, `${label}-results`);
@@ -165,6 +166,7 @@ async function fullRun(browser, [w, h], lang, mistakes) {
   if (skip) check(log.length === 0, `${label}: skipped visitor was logged`);
   else {
     const rec = log[log.length - 1];
+    check(rec && typeof rec.seconds === 'number' && rec.seconds > 0, `${label}: visitor time not logged`);
     check(rec && rec.labs.length === 4 && rec.points === Number(expectedPoints.split(' ')[0]), `${label}: visitor log wrong ${JSON.stringify(rec)}`);
   }
   check(errors.length === 0, `${label}: console errors ${errors.join(' | ')}`);

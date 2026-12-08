@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inferField } from '../data/fieldInference';
 import { addVisitor, updateVisitor } from '../data/visitorLog';
 import { DEFAULT_LANG, useLanguage } from '../i18n/LanguageContext';
@@ -14,6 +14,11 @@ interface SessionValue {
   goTo: (screen: Screen) => void;
   completedLabs: ReadonlySet<LabId>;
   points: number;
+  /** seconds each completed lab took (first completion only) */
+  labTimes: Readonly<Partial<Record<LabId, number>>>;
+  totalSeconds: number;
+  /** Called when the visitor presses Start in a lab; the lab's clock runs until it is completed. */
+  startLab: (lab: LabId) => void;
   visitor: { id: string; name: string; fieldText: string } | null;
   /** Lab "lens" inferred from the visitor's free-text field. */
   field: FieldId | null;
@@ -31,6 +36,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<Screen>(() => (window.location.hash === '#admin' ? 'admin' : 'welcome'));
   const [completedLabs, setCompletedLabs] = useState<ReadonlySet<LabId>>(new Set());
   const [points, setPoints] = useState(0);
+  const [labTimes, setLabTimes] = useState<Partial<Record<LabId, number>>>({});
+  const startedAt = useRef<Partial<Record<LabId, number>>>({});
+  const totalSeconds = useMemo(() => Object.values(labTimes).reduce((a, b) => a + b, 0), [labTimes]);
   const [visitor, setVisitor] = useState<SessionValue['visitor']>(null);
   const field = useMemo(() => (visitor ? inferField(visitor.fieldText) : null), [visitor]);
 
@@ -54,13 +62,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [goTo]);
 
   useEffect(() => {
-    if (visitor) updateVisitor(visitor.id, [...completedLabs], points);
-  }, [visitor, completedLabs, points]);
+    if (visitor) updateVisitor(visitor.id, [...completedLabs], points, totalSeconds);
+  }, [visitor, completedLabs, points, totalSeconds]);
+
+  const startLab = useCallback((lab: LabId) => {
+    startedAt.current[lab] ??= Date.now();
+  }, []);
 
   const completeLab = useCallback(
     (lab: LabId, mistakes: number) => {
       if (completedLabs.has(lab)) return 0;
       const earned = LAB_POINTS + (mistakes === 0 ? ACCURACY_BONUS : 0);
+      const began = startedAt.current[lab] ?? Date.now();
+      setLabTimes((prev) => ({ ...prev, [lab]: Math.max(1, Math.round((Date.now() - began) / 1000)) }));
       setCompletedLabs((prev) => new Set(prev).add(lab));
       setPoints((p) => p + earned);
       return earned;
@@ -71,14 +85,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const resetSession = useCallback(() => {
     setCompletedLabs(new Set());
     setPoints(0);
+    setLabTimes({});
+    startedAt.current = {};
     setVisitor(null);
     setLang(DEFAULT_LANG);
     goTo('welcome');
   }, [goTo, setLang]);
 
   const value = useMemo(
-    () => ({ screen, goTo, completedLabs, points, visitor, field, login, skipLogin, completeLab, resetSession }),
-    [screen, goTo, completedLabs, points, visitor, field, login, skipLogin, completeLab, resetSession],
+    () => ({ screen, goTo, completedLabs, points, labTimes, totalSeconds, startLab, visitor, field, login, skipLogin, completeLab, resetSession }),
+    [screen, goTo, completedLabs, points, labTimes, totalSeconds, startLab, visitor, field, login, skipLogin, completeLab, resetSession],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

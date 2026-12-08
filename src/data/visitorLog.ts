@@ -6,6 +6,8 @@ export interface VisitorRecord {
   field: string;
   labs: LabId[];
   points: number;
+  /** total active time across completed labs, in seconds */
+  seconds: number;
   at: string;
 }
 
@@ -34,12 +36,12 @@ function write(records: VisitorRecord[]) {
 
 export function addVisitor(name: string, field: string): string {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  write([...readLog(), { id, name: clean(name), field: clean(field), labs: [], points: 0, at: new Date().toISOString() }]);
+  write([...readLog(), { id, name: clean(name), field: clean(field), labs: [], points: 0, seconds: 0, at: new Date().toISOString() }]);
   return id;
 }
 
-export function updateVisitor(id: string, labs: LabId[], points: number) {
-  write(readLog().map((r) => (r.id === id ? { ...r, labs, points } : r)));
+export function updateVisitor(id: string, labs: LabId[], points: number, seconds: number) {
+  write(readLog().map((r) => (r.id === id ? { ...r, labs, points, seconds } : r)));
 }
 
 export function clearLog() {
@@ -58,6 +60,6 @@ const cell = (v: string | number) => {
 };
 
 export function toCsv(records: VisitorRecord[]): string {
-  const rows = [['name', 'field', 'labs', 'points', 'time'], ...records.map((r) => [r.name, r.field, r.labs.join('|'), r.points, r.at])];
+  const rows = [['name', 'field', 'labs', 'points', 'seconds', 'time'], ...records.map((r) => [r.name, r.field, r.labs.join('|'), r.points, r.seconds ?? 0, r.at])];
   return rows.map((row) => row.map(cell).join(',')).join('\n');
 }
