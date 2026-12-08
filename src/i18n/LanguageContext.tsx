@@ -38,7 +38,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     (key: TKey, vars?: Record<string, string | number>) => {
       const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], dictionaries[lang]);
       if (typeof value !== 'string') return key;
-      return vars ? value.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`)) : value;
+      const text = vars ? value.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`)) : value;
+      // Temperatures stay left-to-right (e.g. 58°C) even inside Arabic sentences.
+      return text.replace(/\d+°C/g, '\u2066$&\u2069');
     },
     [lang],
   );
