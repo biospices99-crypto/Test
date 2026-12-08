@@ -35,9 +35,9 @@ Build **Molecular Lab / مختبر الجزيئات**: a bilingual (Arabic `rtl`
 
 > The CRISPR hook must be checked against an official source (NHRA / Vertex announcement) before launch; keep the wording "one of the first" unless the exact ranking is confirmed.
 
-**Optional "What's your field?" lens**
-- On the home screen, below the lab cards, a small optional chip row: `Business · Engineering & Physics · IT · Health & Science · Other` (AR: `إدارة أعمال · هندسة وفيزياء · تقنية معلومات · صحة وعلوم · أخرى`).
-- Choosing one adds **one extra line** to each lab's intro and completion panel connecting it to that field. Skipping it changes nothing. It must never block or delay starting a lab.
+**"Your field" lens (from the welcome screen)**
+- The visitor writes their field as **free text** on the welcome screen (§5.A0). It is matched by keyword (Arabic or English) to one of: `Business · Engineering & Physics · IT · Health & Science · Other` (`src/data/fieldInference.ts`). There are no chips or bullet options.
+- A match adds **one extra line** to each lab's intro and completion panel connecting it to that field. Leaving the field empty or skipping the welcome screen changes nothing. It must never block or delay starting a lab.
 - Example lines (all must stay accurate and non-hyped):
   - **Engineering & Physics:** PCR is precise temperature control in repeated cycles; DNA can store digital data at extreme density.
   - **IT:** DNA is a code; CRISPR works like "Find & Replace" on it.
@@ -96,6 +96,11 @@ Build **Molecular Lab / مختبر الجزيئات**: a bilingual (Arabic `rtl`
 
 ---
 
+### 2.1 Animated Background
+- `HelixBackground` (single `<canvas>`, fixed behind all screens, `print:hidden`): 3 slowly rotating 3D double helices (2 on screens < 700px) drawn with real perspective maths (strands offset by π, depth-scaled radius/alpha, glow sprites, additive blending), base-pair rungs, and ~46 drifting particles over a teal/blue radial gradient with a dark overlay for text contrast.
+- Palette stays brand teal / gold / sky blue (not neon purple). Respects `prefers-reduced-motion` (single static frame), pauses when the tab is hidden, caps DPR at 2.
+- Cards and panels use translucent glass (`bg-*/70-85` + backdrop blur) so the background shows through without hurting readability.
+
 ## 3. Bilingual Architecture
 - Prominent `EN / عربي` toggle in the navbar (≥ 48px). **Default language: Arabic.**
 - Switching updates `<html lang dir>`, font family and every string **instantly**, and **preserves** all in-progress lab state.
@@ -147,27 +152,37 @@ public/
 ## 5. Features
 
 ### A. Session, Scoring & Kiosk
-- **State:** `screen: 'home' | 'builder' | 'pcr' | 'detective' | 'crispr' | 'results'`, `completedLabs: Set<LabId>`, `points: number`, `mistakes` per lab.
+- **State:** `screen: 'welcome' | 'home' | 'builder' | 'pcr' | 'detective' | 'crispr' | 'results' | 'admin'`, `visitor: {id, name, fieldText} | null`, `field` (inferred from `fieldText`), `completedLabs: Set<LabId>`, `points: number`, `mistakes` per lab.
 - **Scoring:** completing a lab = **100 pts**, plus an accuracy bonus of **+25** if the lab was finished with zero wrong attempts. Max **500**. Replaying a completed lab does not add points again.
-- **One-tap restart** (navbar): confirms with a small dialog, then clears progress, returns to home, and resets language to Arabic — no page reload.
-- **Idle auto-reset:** on any screen except home, after **60s** without pointer/touch/key activity show a dialog with a visible **10s** countdown and a large **Keep Exploring / استمر في الاستكشاف** button. At 0 → full session reset to home. Timers pause while a lab animation is playing.
+- **One-tap restart** (navbar): confirms with a small dialog, then clears progress, returns to the welcome screen, and resets language to Arabic — no page reload.
+- **Idle auto-reset:** on any screen except welcome/home/admin, after **60s** without pointer/touch/key activity show a dialog with a visible **10s** countdown and a large **Keep Exploring / استمر في الاستكشاف** button. At 0 → full session reset to the welcome screen. Timers pause while a lab animation is playing.
+- **Kiosk idle on welcome/home:** after 60s the attract loop shows; when it starts from home the session is also reset to the welcome screen so the next visitor starts clean.
 - **Kiosk mode (`?kiosk=true`):**
   - Disable context menu, long-press callouts, pinch/double-tap zoom, and text selection.
   - Hide the footer's external-looking text links (there are none, but nothing should look clickable that isn't).
   - When idle on the home screen for 60s, show a gentle **attract loop**: helix animation plus rotating hook questions readable from the aisle (e.g. "Did you do a COVID test? See what happened to your sample." / "سويت فحص كورونا؟ شوف وش صار لعينتك.", "1 copy → 1 billion in an hour?" / "نسخة وحدة ← مليار نسخة في ساعة؟"), ending with "Tap to start / المس للبدء". Any tap dismisses it.
   - Offer a one-time **Enter full screen** button (Fullscreen API needs a user gesture).
 
+### A0. Welcome / Login (first screen) and Visitor Log
+- First screen after load (and after every reset). Purpose: **curiosity only** — to learn who visits and what they study. Not an account, no password, nothing sensitive.
+- Two **free-text** inputs (no chips, no bullet options): **Name** and **What do you study or work in?** (max 60 chars each; multiline-free). Primary button **Start Exploring**, ghost button **Skip for now**. Submitting with both empty behaves like Skip.
+- A privacy line is always visible: *Just for curiosity. Stays on this device only, never sent anywhere.* (AR equivalent.) The navbar is minimal here (brand + language toggle only).
+- **Visitor log:** no backend. Records `{id, name, field, labs[], points, time}` are kept in `localStorage` (`molecular-lab-visitors-v1`, max 2000), updated as labs complete. Skipped visitors are not logged. Data never leaves the device.
+- **Admin page:** open `#admin` (e.g. `https://site/#admin`). Shows a table (newest first), **Download CSV**, **Copy CSV**, **Clear all** (confirm dialog), and Back. CSV is UTF-8 with BOM, all cells quoted, and any cell starting with `= + - @` is prefixed with `'` to prevent spreadsheet formula injection. `#admin` is hidden, not secured: do not store anything sensitive.
+- Because the log is per browser, only the event kiosk device's log is complete; visitors on their own phones keep their own.
+- The home hero greets the visitor by first name (`Hello, Sara!`) or generically if skipped.
+
 ### B. Home Page
 1. **Navbar:** logo + title, `Home / الرئيسية`, `Results / النتائج` (shows `X/4`), restart button, language toggle.
-2. **Hero:** event badge, headline, one-line subheadline, **Start Exploring / ابدأ الاستكشاف** CTA (scrolls to / focuses the lab cards; if a lab is recommended next, highlight it), animated `DoubleHelixSvg`.
-3. **Four lab cards** (number, title, challenge question, level, duration, `Enter Lab / ادخل المختبر`, completion badge if done):
+2. **Hero:** greeting pill, gradient headline, one-line subheadline, **Start Exploring / ابدأ الاستكشاف** CTA (scrolls to the lab cards). The decorative helix now lives in the global animated background (§2.1).
+3. **Four lab cards**, glass-style, each with its own illustrated header (`LabArt` SVG scenes: helix, copy cycles, aligned sequences with magnifier, cut-and-repair) (number, title, challenge question, level, duration, `Enter Lab / ادخل المختبر`, completion badge if done):
    - **01 · DNA Builder** — *Build the Code of Life / ابنِ شفرة الحياة* — "Can you crack a 4-letter code? / تقدر تفك كود من 4 حروف؟" — Beginner · ~2 min
    - **02 · PCR Simulator** — *Can You Copy the Code? / هل يمكنك نسخ الشفرة؟* — "Turn 1 copy into over a billion. / حوّل نسخة وحدة لأكثر من مليار." — Main Attraction · ~3–5 min (visually highlighted, shows a small counter teaser `1 → 1,073,741,824`)
    - **03 · DNA Detective** — *Who Matches the Sample? / أي عينة تطابق المرجع؟* — "Three suspects. One match. / ثلاث عينات. وحدة بس تطابق." — Mystery · ~2–3 min
    - **04 · CRISPR Lab** — *Edit the Genetic Code / عدّل الشفرة الوراثية* — "Fix a gene like editing text. / صلّح جين مثل ما تعدّل نص." — Advanced · ~3–4 min
-   - Below the cards: the optional **What's your field?** chip row (§0.5).
-4. **Did You Know? strip:** 8 accurate bilingual facts, auto-rotate every 8s (paused under reduced motion), plus a **Next fact** button.
-5. **Footer:** University of Bahrain · Biology Day 2026 · Molecular Biology Station · Educational simulation.
+4. **Achievements banner:** *Earn your Molecular Lab certificate* — finish all four labs, collect up to 500 points, **See my results** button.
+5. **Did You Know? strip:** 8 accurate bilingual facts, auto-rotate every 8s (paused under reduced motion), plus a **Next fact** button.
+6. **Footer:** University of Bahrain · Biology Day 2026 · Molecular Biology Station · Educational simulation.
 
 Every lab screen has: a back-to-home button, a short intro card with the lab's real-world hook (§0.5) and a single **Start** button, a step indicator (`Step 2 of 3`), a one-line instruction at the top, and a completion panel (points earned, one-sentence takeaway, the hook repeated as "Now you know how…", the field-lens line if chosen, **Next lab** and **Home** buttons).
 
@@ -228,10 +243,14 @@ Every lab screen has: a back-to-home button, a short intro card with the lab's r
 
 Commit after each phase.
 
+## 7.5 Post-launch Additions (v3)
+Animated helix background, welcome/login screen with free-text name and field, local visitor log with `#admin` CSV export, field lens inferred from free text (replaces the chip row), illustrated lab cards, achievements banner. Deployed as a static site (any HTTPS static host, e.g. Netlify Drop); HTTPS is required for the offline service worker.
+
 ## 8. Verification Checklist
 1. `npm run build` passes with zero TypeScript errors and zero warnings about missing assets.
 2. i18n key parity check passes.
 3. Playwright smoke test: for both `ar` and `en`, at 390×844, 1024×768 and 1920×1080, visit every screen, complete each lab, and take screenshots; assert no horizontal scroll and no element under 48×48 that is interactive.
 4. Offline: `npm run preview`, load once, switch DevTools to offline, reload — the whole app works.
-5. Idle reset and kiosk mode verified with fake timers.
+5. Idle reset and kiosk mode verified with fake timers (idle → welcome screen).
+5b. Welcome flow: login with text inputs and skip both work; visitor log record matches labs/points; `#admin` renders, CSV downloads, formula injection neutralised.
 6. Manual science review of all copy against §6.
