@@ -144,8 +144,9 @@ async function fullRun(browser, [w, h], lang, mistakes) {
   await audit(page, `${label}-home`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-home.png` });
 
-  await enterLab(page, 0);
+  await page.locator('article').nth(0).getByRole('button').click();
   if (!skip) check((await page.getByTestId('lens-line').count()) === 1, `${label}: field lens line missing in lab intro`);
+  await page.getByTestId('lab-start').click();
   await builder(page, label, { mistake: mistakes, switchLang: mistakes });
   await pcr(page, label, { mistake: mistakes });
   await detective(page, label, { mistake: mistakes });
